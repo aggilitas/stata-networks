@@ -25,7 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); RES = os.path.join(HERE, "res
 UP = ["41", "43", "50", "51", "52", "53", "54", "56", "58", "59", "60"]
 FIN = ["42", "57", "61", "62", "63", "64", "65"]
 NAME = {"41": "raw hides", "42": "leather goods", "43": "furskins", "50": "silk", "51": "wool", "52": "cotton",
-        "53": "other veg. fibres", "54": "man-made filaments", "56": "wadding, nonwovens", "57": "carpets",
+        "53": "other veg. fibers", "54": "man-made filaments", "56": "wadding, nonwovens", "57": "carpets",
         "58": "special fabrics", "59": "coated fabrics", "60": "knitted fabrics", "61": "knitted apparel",
         "62": "non-knitted apparel", "63": "made-up textiles", "64": "footwear", "65": "headgear"}
 BLUE, ORANGE, INK, GREY, VERM = "#0072B2", "#E69F00", "#222222", "#9A9A9A", "#D55E00"

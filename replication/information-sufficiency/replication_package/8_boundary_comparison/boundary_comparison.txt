@@ -1,0 +1,26 @@
+Totals restricted to the regression subnet: flow weights with the source's world total (equation (7)) and with
+the source's exports to the eighteen member states of R alone (equation (8)); 18 chapters, 306 corridors, 2016-2025.
+
+Share of a source's world exports outside R: median 45.9 per cent over 3240 source-chapter-years. Factor 1/(1 - share): median 1.85; largest over smallest factor of a source-chapter series, median 1.29, above 3 in 29 of 324 series.
+  no exports to R: chapter 50, source LV, 2021, 2025 (restricted weights zero, factor not defined)
+
+Within-corridor variation (deviation of a weight from its corridor mean over the ten years), equation (8) against equation (7):
+  correlation over all chapters 0.807; by chapter from 0.668 (chapter 51) to 0.971 (chapter 54)
+  corridor-years with a deviation where the two weights lie on opposite sides of the corridor mean: 8.1 per cent
+  corridor series with a correlation below 0.5: 138 of 5375; negative: 23
+
+The 306 models of equation (10), MRQAP at 5 per cent (10000 permutations, 100000 where the Monte Carlo interval contains 0.05; seed 20260927); results/mrqap.csv reproduced (largest difference of a coefficient 4.4e-16, of a p value 0.0e+00).
+  significant with equation (7): 70; with equation (8): 66; with both: 53; only with (7): 17; only with (8): 13; tests recomputed with 100000 permutations: 1 and 6
+  only with equation (7), (dependent chapter, regressor chapter): (41,52) (41,56) (51,64) (52,41) (53,64) (53,65) (54,60) (57,64) (59,60) (60,65) (61,57) (64,51) (64,53) (64,57) (65,53) (65,57) (65,60)
+  only with equation (8): (41,43) (42,57) (43,41) (52,51) (54,42) (54,50) (56,58) (57,42) (57,62) (58,41) (58,64) (59,62) (61,59)
+  coefficients of the 70 models significant with equation (7): median relative change 16.0 per cent, largest 155 per cent; above 10 per cent in 43, above 25 per cent in 27; changes of sign 0
+  all 306 coefficients: correlation 0.923, changes of sign 54
+  negative significant coefficients: with (7) (62,59); with (8) (59,62) (61,59) (62,59)
+
+Positions of the second network (layer_positions.py):
+  equation (7): structurally equivalent pairs: 61-63; distance of 61 and 63: 0; smallest distances: 61-63 0, 54-56 1, 51-53 2, 41-58 3, 42-62 3, 50-58 3
+      two positions equal finished goods against the other chapters, average and complete linkage: True and True; density of significant coefficients: finished goods within 0.90, other chapters within 0.18, models of finished goods on other chapters 0.09, models of other chapters on finished goods 0.06
+  equation (8): structurally equivalent pairs: none; distance of 61 and 63: 2; smallest distances: 51-53 1, 61-62 1, 61-65 1, 63-65 1, 50-56 2, 53-60 2
+      two positions equal finished goods against the other chapters, average and complete linkage: True and True; density of significant coefficients: finished goods within 0.88, other chapters within 0.19, models of finished goods on other chapters 0.05, models of other chapters on finished goods 0.05
+  model of chapter 63 on chapter 61: coefficient 0.310 with equation (7), 0.354 with equation (8)
+  model of chapter 61 on chapter 63: coefficient 0.514 with equation (7), 0.472 with equation (8)

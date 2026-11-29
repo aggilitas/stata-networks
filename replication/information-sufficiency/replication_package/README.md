@@ -1,6 +1,6 @@
 # Replication package
 
-**Information Sufficiency Criteria for Exact Measurement in Partially Observed Networks with Panel Data**
+**Exact Measurement under Partial Observation: Information Sufficiency Criteria and Invariant Network Constructions**
 Supplementary Software 1. The package reproduces every numerical result of the
 application and of the synthetic design of the paper, from the published data
 as used. The application covers the export networks of the EU textile,
@@ -76,6 +76,9 @@ data/                               source data as used
 7_algebraic_checks/
   interaction_projection_checks.py     exact rational identities for Supplementary Section S1.7
   interaction_projection_checks.json   saved verification results
+8_boundary_comparison/
+  boundary_comparison.py               weights with totals restricted to R against the exact weights
+  boundary_comparison.txt, boundary_comparison_chapters.csv, boundary_comparison_models.csv
 ../netcalc/                         netcalc 2.0.0 at commit 6012f3f, next to this folder (see INSTALL.txt there)
 ```
 
@@ -153,6 +156,8 @@ From the package folder (the folder that holds this README):
 
 11. **Interaction projection identities.** `python 7_algebraic_checks/interaction_projection_checks.py` (seconds), independently of the empirical steps. This checks the binary co-membership identity, exclusion before versus after the subgroup mixture, dependence on third-node mass, scale invariance, REST closure, equal composition and zero-denominator cases using exact rational arithmetic.
 
+12. **Totals restricted to the regression subnet.** `python 8_boundary_comparison/boundary_comparison.py` (about two minutes), after steps 3, 5 and 6 or on the packaged results. The script computes the weights of equation (8), compares their within-corridor variation with that of the exact weights, estimates the 306 models and the positions with both weights, and stops unless its own computation with the exact weights reproduces `5_estimation/results/mrqap.csv`.
+
 Each step overwrites the packaged output of the same name; to compare, run in a
 copy of the package.
 
@@ -198,10 +203,11 @@ files, which are the ones behind the results.
 | `5_estimation/results/qv_sensitivity.txt`, `qv_sensitivity_cells.csv` | the models under four allocations of the exports declared without an importer | Section 5; Section 4.7; Supplementary Section S8.1; Supplementary Data 2 |
 | `5_estimation/results/layer_positions.txt`, `layer_pair_relations.csv` | relations between the before sets and between the after sets of the 153 pairs; the structurally equivalent pair; the positions | Section 5; Tables S6 and S7; Supplementary Data 3 |
 | `5_estimation/results/fig_layer_network.pdf` | the second network | Figure 2 |
-| `5_estimation/results/multiple_testing.txt` | the second network under the Benjamini-Hochberg, Benjamini-Yekutieli and Holm corrections | Section 4.6; Supplementary Section S8.1 |
-| `5_estimation/results/specification_sensitivity.txt` | the flow-weight tests with year effects and under other level/change choices of the attribute edge values | Supplementary Section S8.1 |
+| `5_estimation/results/multiple_testing.txt` | the second network under the Benjamini-Hochberg, Benjamini-Yekutieli and Holm corrections | Section 4.5; Supplementary Section S8.1 |
+| `5_estimation/results/specification_sensitivity.txt` | the flow-weight tests with year effects and under other level/change choices of the attribute edge values | Sections 5.7, 7 and Supplementary Section S8.1 |
 | `5_estimation/descriptive_statistics_result.txt` | shares of the EU27's TCLF exports; REST shares; the factor of equation (8); cell counts; producer prices in 2022 | Sections 4, 5 and 7; Table 2; Supplementary Sections S5-S8 |
 | `6_synthetic/synthetic_results.json`, `figure1_boundary.pdf` | examples of Propositions 5-7, nested-boundary errors, fixed-subnet check | Supplementary Section S3; Figure S1; Table S2; Supplementary Section S4 |
+| `8_boundary_comparison/boundary_comparison.txt`, `boundary_comparison_chapters.csv`, `boundary_comparison_models.csv` | the weights of equation (8) against the exact weights: within-corridor variation by chapter; the 306 models, the significant coefficients and the positions with both weights | Sections 4.8, 5.4 and 5.7; Supplementary Sections S7.4 and S8.4; Table S8 |
 
 Supplementary Section S8.1 also states that the structurally equivalent pair is the
 same under the p values from corridor-clustered standard errors: the rule of
@@ -222,10 +228,10 @@ The scripts, the log and the result files use the labels in the left column. The
 | section 5; Figure 1; Table 1 | Figure S1; Table S2; Section 4.1; Supplementary Section S4 |
 | section 6; Appendix A | Section 4; Supplementary Sections S5-S8 |
 | section 6.1; Tables A1, A2 | Sections 4.2, 5.3 and 5.4; Supplementary Section S5; Tables S3 and S4 |
-| section 6.2 | Sections 4.3, 5.3 and 7; Supplementary Section S6 |
-| section 6.3; Table A3 | Sections 4.4 and 4.6; Supplementary Section S7; Table S5 |
+| section 6.2 | Sections 4.3 and 5.3; Supplementary Section S6 |
+| section 6.3; Table A3 | Sections 4.4 and 4.5; Supplementary Section S7; Table S5 |
 | section 6.4; Table 2; Figure 2 | Section 5; Table 2; Figure 2; Supplementary Section S8 |
-| Table 5 (layer_positions.py) | Table S6; Section 4.5 |
+| Table 5 (layer_positions.py) | Table S6; Section 4.6 |
 | section 6.5 | Section 5.3; Supplementary Section S8.3 |
 | Supplementary Tables S1, S2, S3 | Supplementary Data 1, 2, 3 |
 | screen; network weight; network of layers | the 306 models; flow weight; second network |
@@ -239,7 +245,7 @@ the Python scripts with the versions listed above. `mrqap.py` recomputed the
 306 models and found their coefficients, clustered standard errors and p values
 equal to those of `results/screen_models.csv` (the largest differences are
 below 4e-15). `qv_sensitivity.py` reproduced the MRQAP p values of
-`results/mrqap.csv` exactly. In the log of the Stata run the local folders are removed from the paths of the
+`results/mrqap.csv` exactly. `boundary_comparison.py` (step 12) was run on 25 November 2026 with Python 3.12, numpy 1.26 and scipy 1.13 and reproduced the coefficients and the MRQAP p values of `results/mrqap.csv` (largest differences 4e-16 and 0). In the log of the Stata run the local folders are removed from the paths of the
 log file, of network_calc.ado and of a temporary file, and the input folder that
 the log reads, 4_inputs, is numbered one higher than here (3_inputs). The files
 read are the same, and nothing else in the log is changed. The scripts of steps 1-4, 9 and 10 were rerun on
@@ -247,7 +253,10 @@ a copy of the package, and every file they write that is packaged is
 byte-identical to the packaged one. Step 10 also writes the PNG copy
 `figure1_boundary.png`, which is not packaged. The figure files `fig_layer_network.pdf` and
 `figure1_boundary.pdf` were redrawn on 6 October 2026 after a change of their
-labels to the terms of the paper; no number changed.
+labels to the terms of the paper; no number changed. `fig_layer_network.pdf` was
+redrawn again on 28 November 2026, with Python 3.12.8, numpy 1.26.4 and
+matplotlib 3.9.2, after the spelling of one label was changed (other veg.
+fibers); no number changed.
 
 ## License and data reuse
 
@@ -269,10 +278,10 @@ doi:10.1016/j.knosys.2026.117007.
 
 ## Journal version
 
-This package accompanies the statistical network paper prepared for the Journal of Business & Economic Statistics. The computation code, data, numeric results and original execution log are unchanged.
+The computation code, data, numeric results and original execution log are unchanged.
 
-The main paper contains Figures 1 and 2 and Tables 1 and 2. The synthetic boundary plot is Figure S1 in Supplementary Section S4. Supplementary Tables S1-S9 cover the supporting results, input routes and configurations. Section S7.3 documents allocation sensitivity, Section S10.3 gives network configurations, and Section S11 documents data and code availability. Existing generated filenames are retained for reproducibility.
-
-This archive retains the authorship, repository addresses and license notices of the bundled published software. It is not fully anonymized. The anonymous manuscript and Online Supplement are separate files.
+The main paper contains Figures 1 and 2 and Tables 1 and 2. The synthetic boundary plot is Figure S1 in Supplementary Section S4. Supplementary Tables S1-S10 cover the supporting results, input routes and configurations. Section S7.3 documents allocation sensitivity, Section S10.3 gives network configurations, and Section S11 documents data and code availability. Existing generated filenames are retained for reproducibility.
 
 The structural derivations and literature comparisons in Supplementary Section S1.7 use the existing interaction formula. Step 11 verifies their algebraic examples and does not rerun or change any empirical estimate.
+
+Step 12 and Supplementary Sections S7.4 and S8.4 were added on 25 November 2026. No other file of the package changed. On 28 November 2026 the spelling of one label of Figure 2 was changed in `5_estimation/layer_network_figure.py` and `5_estimation/results/fig_layer_network.pdf` was redrawn.
