@@ -1,0 +1,5 @@
+file,year,feature,source,target,source_size,source_value,target_size,target_value
+test_interaction_multi,2018,p01,p01,p02,91379,42706,1786,847
+test_flow_multi,2018,p01,p01,p02,91379,418,1786,426
+test_flow_single,2018,,p01,p02,,846,,840
+test_attribute_single,2018,,p01,p02,,7.7449,,10.2097

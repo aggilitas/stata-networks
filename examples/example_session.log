@@ -1,107 +1,85 @@
 -------------------------------------------------------------------------------
       name:  <unnamed>
-       log:  C:\Users\ntnta\gm\networks-ado-project\examples\example_session.lo
-> g
+       log:  C:\Users\ntnta\gm\StataJournal\networks-ado-project\examples\examp
+> le_session.log
   log type:  text
- opened on:  23 Sep 2026, 05:07:50
+ opened on:  11 Nov 2026, 19:13:43
+
+. 
+. * the release of Stata that runs this file
+. display "Stata " c(stata_version)
+Stata 17
 
 . 
 . *--------------------------------------------------------------
 . * The input: a long panel of ordered node pairs split into subnets
 . *
-. * Five provinces, three years, and the migrants grouped by the
-. * province they were born in. size gives the subnet its ratio and
-. * value is the quantity being measured.
+. * 81 nodes over six years, 2018 to 2023, and the people grouped by
+. * the node they were born in, so the feature has the 81 levels of
+. * the nodes. size gives the subnet its ratio at the node and value
+. * is the quantity being measured; the two differ in every
+. * multi-subnet file.
 . *--------------------------------------------------------------
 . 
-. import delimited test_interaction_multi.csv, clear varnames(1)
-(8 vars, 300 obs)
+. foreach f in interaction_multi flow_multi flow_single attribute_single {
+  2.     import delimited test_`f'.csv, clear varnames(1) rowrange(1:2)
+  3.     display as text _n "test_`f'.csv"
+  4.     list in 1, noobs abbreviate(16)
+  5. }
+(8 vars, 1 obs)
 
-. describe
-
-Contains data
- Observations:           300                  
-    Variables:             8                  
--------------------------------------------------------------------------------
-Variable      Storage   Display    Value
-    name         type    format    label      Variable label
--------------------------------------------------------------------------------
-year            int     %8.0g                 
-feature         str4    %9s                   
-source          str4    %9s                   
-target          str4    %9s                   
-source_size     long    %12.0g                
-source_value    long    %12.0g                
-target_size     long    %12.0g                
-target_value    long    %12.0g                
--------------------------------------------------------------------------------
-Sorted by: 
-     Note: Dataset has changed since last saved.
-
-. format feature source target %4s
-
-. format source_size source_value target_size target_value %8.0g
-
-. list in 1/6, noobs abbreviate(16)
+test_interaction_multi.csv
 
   +---------------------------------------------------------------+
   | year | feature | source | target | source_size | source_value |
-  | 2018 |     van |    van |   kars |       40000 |        40000 |
+  | 2018 |     p01 |    p01 |    p02 |       91379 |        42706 |
   |---------------------------------------------------------------|
   |         target_size          |          target_value          |
-  |               29769          |                 29769          |
+  |                1786          |                   847          |
   +---------------------------------------------------------------+
+(8 vars, 1 obs)
+
+test_flow_multi.csv
 
   +---------------------------------------------------------------+
   | year | feature | source | target | source_size | source_value |
-  | 2018 |     van |    van |   bolu |       40000 |        40000 |
+  | 2018 |     p01 |    p01 |    p02 |       91379 |          418 |
   |---------------------------------------------------------------|
   |         target_size          |          target_value          |
-  |                9329          |                  9329          |
+  |                1786          |                   426          |
   +---------------------------------------------------------------+
+(5 vars, 1 obs)
 
-  +---------------------------------------------------------------+
-  | year | feature | source | target | source_size | source_value |
-  | 2018 |     van |    van |   rize |       40000 |        40000 |
-  |---------------------------------------------------------------|
-  |         target_size          |          target_value          |
-  |               42239          |                 42239          |
-  +---------------------------------------------------------------+
+test_flow_single.csv
 
-  +---------------------------------------------------------------+
-  | year | feature | source | target | source_size | source_value |
-  | 2018 |     van |    van |   ordu |       40000 |        40000 |
-  |---------------------------------------------------------------|
-  |         target_size          |          target_value          |
-  |               39071          |                 39071          |
-  +---------------------------------------------------------------+
+  +------------------------------------------------------+
+  | year   source   target   source_value   target_value |
+  |------------------------------------------------------|
+  | 2018      p01      p02            846            840 |
+  +------------------------------------------------------+
+(5 vars, 1 obs)
 
-  +---------------------------------------------------------------+
-  | year | feature | source | target | source_size | source_value |
-  | 2018 |     van |   kars |    van |       29769 |        29769 |
-  |---------------------------------------------------------------|
-  |         target_size          |          target_value          |
-  |               40000          |                 40000          |
-  +---------------------------------------------------------------+
+test_attribute_single.csv
 
-  +---------------------------------------------------------------+
-  | year | feature | source | target | source_size | source_value |
-  | 2018 |     van |   kars |   bolu |       29769 |        29769 |
-  |---------------------------------------------------------------|
-  |         target_size          |          target_value          |
-  |                9329          |                  9329          |
-  +---------------------------------------------------------------+
+  +------------------------------------------------------+
+  | year   source   target   source_value   target_value |
+  |------------------------------------------------------|
+  | 2018      p01      p02         7.7449        10.2097 |
+  +------------------------------------------------------+
 
 . 
 . *--------------------------------------------------------------
 . * An interaction network
 . *
-. * The share of the target node in what the subnet holds outside
-. * the source. A subnet is a network of its own, so its weights add
-. * up to one. It has no single-subnet form, so subnet(multi) is
-. * required.
+. * How the employed members of a birthplace group outside the
+. * source are distributed over the targets. A subnet is a network of
+. * its own, so its weights add up to one; the subnets are weighed
+. * by population when they are put back together.
 . *--------------------------------------------------------------
 . 
+. import delimited test_interaction_multi.csv, clear varnames(1)
+(8 vars, 3,149,280 obs)
+
 . network_calc, type(interaction) subnet(multi) feature(feature) ///
 >     name(bplace)
 
@@ -113,12 +91,12 @@ NETWORK_CALC: Calculating interaction network
   Feature:   feature
   Direction: outflow
   Name:      bplace
-  Obs:       300
+  Obs:       3149280
 ------------------------------------------------------------------------------
 
 Calculating network weights...
-  Calculated 300 edges
-  Mean weight:  0.250000
+  Calculated 3149280 subnet-edge rows (38880 edges)
+  Mean weight:  0.012500
 
 Managing network frames...
   Adding to frame: networks_multi
@@ -129,8 +107,8 @@ Managing network frames...
 NETWORK_CALC: Completed successfully
 ------------------------------------------------------------------------------
 Network 'bplace' has been calculated and added to:
-  - Frame 'networks_multi':       300 obs, 7 variables
-  - Frame 'networks_single':       60 obs, 5 variables (aggregated)
+  - Frame 'networks_multi':   3149280 obs, 7 variables
+  - Frame 'networks_single':    38880 obs, 5 variables (aggregated)
 
 To view the networks:
   frame change networks_single
@@ -138,17 +116,33 @@ To view the networks:
 ------------------------------------------------------------------------------
 
 
+. return list
+
+scalars:
+           r(n_absent) =  0
+       r(n_zero_sizes) =  0
+      r(n_zero_totals) =  0
+        r(mean_weight) =  .0125
+            r(n_pairs) =  38880
+            r(n_edges) =  3149280
+
+macros:
+        r(subnet_type) : "multi"
+       r(network_type) : "interaction"
+       r(network_name) : "bplace"
+
 . 
 . *--------------------------------------------------------------
 . * A flow network over the same subnets
 . *
-. * The share of the edge in what the subnet sends from its node.
-. * Both frames are written: the subnet weights, and beside them the
-. * ratio size gives each subnet, which the reduced copy uses.
+. * The weight of the edge in the migrants the subnet sends from its
+. * node, as the sending node records them. Both frames are written:
+. * the subnet weights, and beside them the population ratio of each
+. * subnet, which the single-subnet copy uses.
 . *--------------------------------------------------------------
 . 
 . import delimited test_flow_multi.csv, clear varnames(1)
-(8 vars, 300 obs)
+(8 vars, 3,149,280 obs)
 
 . network_calc, type(flow) subnet(multi) feature(feature) ///
 >     name(mig_out)
@@ -161,12 +155,14 @@ NETWORK_CALC: Calculating flow network
   Feature:   feature
   Direction: outflow
   Name:      mig_out
-  Obs:       300
+  Obs:       3149280
 ------------------------------------------------------------------------------
 
 Calculating network weights...
-  Calculated 300 edges
-  Mean weight:  0.250000
+  Calculated 3149280 subnet-edge rows (38880 edges)
+  Mean weight:  0.012266
+  Note: 738 node-period-subnet totals are zero; the weights read over them are 
+> written as zero
 
 Managing network frames...
   Adding to frame: networks_multi
@@ -177,8 +173,8 @@ Managing network frames...
 NETWORK_CALC: Completed successfully
 ------------------------------------------------------------------------------
 Network 'mig_out' has been calculated and added to:
-  - Frame 'networks_multi':       300 obs, 9 variables
-  - Frame 'networks_single':       60 obs, 6 variables (aggregated)
+  - Frame 'networks_multi':   3149280 obs, 9 variables
+  - Frame 'networks_single':    38880 obs, 6 variables (aggregated)
 
 To view the networks:
   frame change networks_single
@@ -188,11 +184,14 @@ To view the networks:
 
 . 
 . *--------------------------------------------------------------
-. * The same flow network read from the other end of the edge
+. * The inflow network
+. *
+. * The weight of the source in the migrants that arrive at the
+. * target, as the receiving node records them.
 . *--------------------------------------------------------------
 . 
 . import delimited test_flow_multi.csv, clear varnames(1)
-(8 vars, 300 obs)
+(8 vars, 3,149,280 obs)
 
 . network_calc, type(flow) subnet(multi) feature(feature) ///
 >     direction(inflow) name(mig_in)
@@ -205,12 +204,12 @@ NETWORK_CALC: Calculating flow network
   Feature:   feature
   Direction: inflow
   Name:      mig_in
-  Obs:       300
+  Obs:       3149280
 ------------------------------------------------------------------------------
 
 Calculating network weights...
-  Calculated 300 edges
-  Mean weight:  0.250000
+  Calculated 3149280 subnet-edge rows (38880 edges)
+  Mean weight:  0.012500
 
 Managing network frames...
   Adding to frame: networks_multi
@@ -221,8 +220,8 @@ Managing network frames...
 NETWORK_CALC: Completed successfully
 ------------------------------------------------------------------------------
 Network 'mig_in' has been calculated and added to:
-  - Frame 'networks_multi':       300 obs, 11 variables
-  - Frame 'networks_single':       60 obs, 7 variables (aggregated)
+  - Frame 'networks_multi':   3149280 obs, 11 variables
+  - Frame 'networks_single':    38880 obs, 7 variables (aggregated)
 
 To view the networks:
   frame change networks_single
@@ -239,27 +238,8 @@ To view the networks:
 . *--------------------------------------------------------------
 . 
 . import delimited test_attribute_single.csv, clear varnames(1)
-(5 vars, 60 obs)
+(5 vars, 38,880 obs)
 
-. format source target %4s
-
-. format source_value target_value %8.4f
-
-. list in 1/6, noobs abbreviate(16)
-
-  +------------------------------------------------------+
-  | year   source   target   source_value   target_value |
-  |------------------------------------------------------|
-  | 2018      van     kars         8.4359        11.2296 |
-  | 2018      van     bolu         8.4359         9.9712 |
-  | 2018      van     rize         8.4359         7.7594 |
-  | 2018      van     ordu         8.4359        10.4053 |
-  | 2018     kars      van        11.2296         8.4359 |
-  |------------------------------------------------------|
-  | 2018     kars     bolu        11.2296         9.9712 |
-  +------------------------------------------------------+
-
-. 
 . network_calc, type(attribute) subnet(single) name(sch)
 
 ------------------------------------------------------------------------------
@@ -269,12 +249,12 @@ NETWORK_CALC: Calculating attribute network
   Subnet:    single
   Direction: outflow
   Name:      sch
-  Obs:       60
+  Obs:       38880
 ------------------------------------------------------------------------------
 
-Calculating network weights...
-  Calculated 60 edges
-  Mean weight:  0.000000
+Calculating network values...
+  Calculated 38880 edges
+  Mean value:  -0.000000
 
 Managing network frames...
   Adding to frame: networks_single
@@ -283,7 +263,7 @@ Managing network frames...
 NETWORK_CALC: Completed successfully
 ------------------------------------------------------------------------------
 Network 'sch' has been calculated and added to:
-  - Frame 'networks_single':       60 obs, 8 variables
+  - Frame 'networks_single':    38880 obs, 8 variables
 
 To view the networks:
   frame change networks_single
@@ -292,67 +272,107 @@ To view the networks:
 
 . 
 . *--------------------------------------------------------------
-. * The panel the four calls have built
+. * The flow network computed from the pooled file
+. *
+. * Since size and value differ, it is not the single-subnet copy of
+. * mig_out: the copy weighs each subnet by its population, the
+. * pooled network by the migrants it sends.
+. *--------------------------------------------------------------
+. 
+. import delimited test_flow_single.csv, clear varnames(1)
+(5 vars, 38,880 obs)
+
+. network_calc, type(flow) subnet(single) name(mig_pool)
+
+------------------------------------------------------------------------------
+NETWORK_CALC: Calculating flow network
+------------------------------------------------------------------------------
+  Type:      flow
+  Subnet:    single
+  Direction: outflow
+  Name:      mig_pool
+  Obs:       38880
+------------------------------------------------------------------------------
+
+Calculating network weights...
+  Calculated 38880 edges
+  Mean weight:  0.012500
+
+Managing network frames...
+  Adding to frame: networks_single
+
+------------------------------------------------------------------------------
+NETWORK_CALC: Completed successfully
+------------------------------------------------------------------------------
+Network 'mig_pool' has been calculated and added to:
+  - Frame 'networks_single':    38880 obs, 9 variables
+
+To view the networks:
+  frame change networks_single
+------------------------------------------------------------------------------
+
+
+. 
+. *--------------------------------------------------------------
+. * The panel the calls have built
 . *--------------------------------------------------------------
 . 
 . frame change networks_single
 
-. format source target %4s
+. describe, short
 
-. format bplace mig_out mig_in sch %8.4f
+Contains data from C:\Users\ntnta\AppData\Local\Temp\ST_f3c_000004.tmp
+ Observations:        38,880                  
+    Variables:             9                  11 Nov 2026 19:14
+Sorted by: year  source  target
+     Note: Dataset has changed since last saved.
 
-. list in 1/8, noobs abbreviate(16)
+. format bplace mig_out mig_in sch mig_pool %8.4f
 
-  +--------------------------------------------------------------------------+
-  | year   source   target     edge_id   bplace   mig_out   mig_in       sch |
-  |--------------------------------------------------------------------------|
-  | 2018     bolu     kars   bolu_kars   0.2970    0.2514   0.2553    0.1189 |
-  | 2018     bolu     ordu   bolu_ordu   0.2679    0.2141   0.2401    0.0426 |
-  | 2018     bolu     rize   bolu_rize   0.2397    0.2509   0.2915   -0.2508 |
-  | 2018     bolu      van    bolu_van   0.1954    0.2836   0.2321   -0.1672 |
-  | 2018     kars     bolu   kars_bolu   0.2286    0.2553   0.2514   -0.1189 |
-  |--------------------------------------------------------------------------|
-  | 2018     kars     ordu   kars_ordu   0.2709    0.1847   0.2750   -0.0762 |
-  | 2018     kars     rize   kars_rize   0.2352    0.2300   0.2616   -0.3696 |
-  | 2018     kars      van    kars_van   0.2654    0.3301   0.1898   -0.2861 |
-  +--------------------------------------------------------------------------+
+. list year source target bplace mig_out mig_in sch in 1/8, ///
+>     noobs abbreviate(16)
+
+  +--------------------------------------------------------------+
+  | year   source   target   bplace   mig_out   mig_in       sch |
+  |--------------------------------------------------------------|
+  | 2018      p01      p02   0.0059    0.0116   0.0033    0.2763 |
+  | 2018      p01      p03   0.0058    0.0091   0.0014    0.2791 |
+  | 2018      p01      p04   0.0203    0.0114   0.0111    0.0487 |
+  | 2018      p01      p05   0.0060    0.0168   0.0057    0.2213 |
+  | 2018      p01      p06   0.0072    0.0201   0.0031    0.3194 |
+  |--------------------------------------------------------------|
+  | 2018      p01      p07   0.0081    0.0115   0.0024    0.4036 |
+  | 2018      p01      p08   0.0014    0.0162   0.0038    0.3178 |
+  | 2018      p01      p09   0.0071    0.0076   0.0041   -0.1605 |
+  +--------------------------------------------------------------+
 
 . 
-. * a flow weight is a share, so the weights leaving a node add up
-. * to one in every year
+. * the weights leaving a node add up to one in every year, less the
+. * ratios of the subnets whose total is zero (section 4.1 of the
+. * article): 486 node-years
 . preserve
 
-.     split edge_id, parse("_") gen(node)
-variables created as string: 
-node1  node2
+.     collapse (sum) mig_out, by(year source)
 
-.     collapse (sum) mig_out, by(year node1)
+.     summarize mig_out
 
-.     format mig_out %8.4f
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     mig_out |        486    .9996754    .0008202   .9950131          1
 
-.     list, noobs abbreviate(16)
+. restore
 
-  +------------------------+
-  | year   node1   mig_out |
-  |------------------------|
-  | 2018    bolu    1.0000 |
-  | 2018    kars    1.0000 |
-  | 2018    ordu    1.0000 |
-  | 2018    rize    1.0000 |
-  | 2018     van    1.0000 |
-  |------------------------|
-  | 2019    bolu    1.0000 |
-  | 2019    kars    1.0000 |
-  | 2019    ordu    1.0000 |
-  | 2019    rize    1.0000 |
-  | 2019     van    1.0000 |
-  |------------------------|
-  | 2020    bolu    1.0000 |
-  | 2020    kars    1.0000 |
-  | 2020    ordu    1.0000 |
-  | 2020    rize    1.0000 |
-  | 2020     van    1.0000 |
-  +------------------------+
+. 
+. * the inflow weights entering a node add up to one in every year
+. preserve
+
+.     collapse (sum) mig_in, by(year target)
+
+.     summarize mig_in
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+      mig_in |        486           1    2.28e-16          1          1
 
 . restore
 
@@ -361,13 +381,9 @@ node1  node2
 . * reversed edge
 . preserve
 
-.     split edge_id, parse("_") gen(node)
-variables created as string: 
-node1  node2
-
-.     generate str24 pair = cond(node1 < node2, ///
->                                node1 + "|" + node2, ///
->                                node2 + "|" + node1)
+.     generate str24 pair = cond(source < target, ///
+>                                source + "|" + target, ///
+>                                target + "|" + source)
 
 .     collapse (sum) sch, by(year pair)
 
@@ -375,9 +391,21 @@ node1  node2
 
     Variable |        Obs        Mean    Std. dev.       Min        Max
 -------------+---------------------------------------------------------
-         sch |         30    1.80e-17    7.76e-17  -1.25e-16   1.39e-16
+         sch |     19,440   -6.00e-19    6.84e-17  -2.22e-16   2.22e-16
 
 . restore
+
+. 
+. * the single-subnet copy and the pooled network differ
+. generate double gap = abs(mig_out - mig_pool)
+
+. summarize gap
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+         gap |     38,880    .0000886    .0000914   6.15e-09   .0011903
+
+. drop gap
 
 . 
 . *--------------------------------------------------------------
@@ -386,7 +414,13 @@ node1  node2
 . 
 . frame change networks_multi
 
-. format feature source target %4s
+. describe, short
+
+Contains data from C:\Users\ntnta\AppData\Local\Temp\ST_f3c_000003.tmp
+ Observations:     3,149,280                  
+    Variables:            11                  11 Nov 2026 19:14
+Sorted by: year  feature  source  target
+     Note: Dataset has changed since last saved.
 
 . format bplace_fratio bplace %7.4f
 
@@ -394,105 +428,111 @@ node1  node2
 
 . format mig_in_fratio mig_in %7.4f
 
-. * every network in the frame, and beside each the ratio its subnet
-. * takes at the node
-. list in 1/9, noobs abbreviate(16)
+. * two of the three networks in the frame, and beside each the ratio
+. * its subnet takes at the node
+. list year feature source target bplace_fratio bplace ///
+>     mig_out_fratio mig_out in 1/9, noobs abbreviate(16)
 
-  +-----------------------------------------------------------------------+
-  | year | feature | source | target |   edge_id | bplace_fratio | bplace |
-  | 2018 |    bolu |   bolu |   kars | bolu_kars |        0.3502 | 0.3119 |
-  |-----------------------------------------------------------------------|
-  |   mig_out_fratio    |   mig_out    |   mig_in_fratio    |   mig_in    |
-  |           0.1499    |    0.0458    |          0.2348    |   0.2684    |
-  +-----------------------------------------------------------------------+
+  +-----------------------------------------------------------+
+  | year | feature | source | target | bplace_fratio | bplace |
+  | 2018 |     p01 |    p01 |    p02 |        0.5188 | 0.0060 |
+  |-----------------------------------------------------------|
+  |         mig_out_fratio         |         mig_out          |
+  |                 0.5188         |          0.0110          |
+  +-----------------------------------------------------------+
 
-  +-----------------------------------------------------------------------+
-  | year | feature | source | target |   edge_id | bplace_fratio | bplace |
-  | 2018 |    bolu |   bolu |   ordu | bolu_ordu |        0.3502 | 0.2564 |
-  |-----------------------------------------------------------------------|
-  |   mig_out_fratio    |   mig_out    |   mig_in_fratio    |   mig_in    |
-  |           0.1499    |    0.5333    |          0.1676    |   0.2324    |
-  +-----------------------------------------------------------------------+
+  +-----------------------------------------------------------+
+  | year | feature | source | target | bplace_fratio | bplace |
+  | 2018 |     p01 |    p01 |    p03 |        0.5188 | 0.0079 |
+  |-----------------------------------------------------------|
+  |         mig_out_fratio         |         mig_out          |
+  |                 0.5188         |          0.0077          |
+  +-----------------------------------------------------------+
 
-  +-----------------------------------------------------------------------+
-  | year | feature | source | target |   edge_id | bplace_fratio | bplace |
-  | 2018 |    bolu |   bolu |   rize | bolu_rize |        0.3502 | 0.1631 |
-  |-----------------------------------------------------------------------|
-  |   mig_out_fratio    |   mig_out    |   mig_in_fratio    |   mig_in    |
-  |           0.1499    |    0.0595    |          0.0827    |   0.4190    |
-  +-----------------------------------------------------------------------+
+  +-----------------------------------------------------------+
+  | year | feature | source | target | bplace_fratio | bplace |
+  | 2018 |     p01 |    p01 |    p04 |        0.5188 | 0.0100 |
+  |-----------------------------------------------------------|
+  |         mig_out_fratio         |         mig_out          |
+  |                 0.5188         |          0.0097          |
+  +-----------------------------------------------------------+
 
-  +-----------------------------------------------------------------------+
-  | year | feature | source | target |   edge_id | bplace_fratio | bplace |
-  | 2018 |    bolu |   bolu |    van |  bolu_van |        0.3502 | 0.2687 |
-  |-----------------------------------------------------------------------|
-  |   mig_out_fratio    |   mig_out    |   mig_in_fratio    |   mig_in    |
-  |           0.1499    |    0.3614    |          0.2692    |   0.0711    |
-  +-----------------------------------------------------------------------+
+  +-----------------------------------------------------------+
+  | year | feature | source | target | bplace_fratio | bplace |
+  | 2018 |     p01 |    p01 |    p05 |        0.5188 | 0.0042 |
+  |-----------------------------------------------------------|
+  |         mig_out_fratio         |         mig_out          |
+  |                 0.5188         |          0.0177          |
+  +-----------------------------------------------------------+
 
-  +-----------------------------------------------------------------------+
-  | year | feature | source | target |   edge_id | bplace_fratio | bplace |
-  | 2018 |    bolu |   kars |   bolu | kars_bolu |        0.2829 | 0.2889 |
-  |-----------------------------------------------------------------------|
-  |   mig_out_fratio    |   mig_out    |   mig_in_fratio    |   mig_in    |
-  |           0.2348    |    0.2684    |          0.1499    |   0.0458    |
-  +-----------------------------------------------------------------------+
+  +-----------------------------------------------------------+
+  | year | feature | source | target | bplace_fratio | bplace |
+  | 2018 |     p01 |    p01 |    p06 |        0.5188 | 0.0039 |
+  |-----------------------------------------------------------|
+  |         mig_out_fratio         |         mig_out          |
+  |                 0.5188         |          0.0261          |
+  +-----------------------------------------------------------+
 
-  +-----------------------------------------------------------------------+
-  | year | feature | source | target |   edge_id | bplace_fratio | bplace |
-  | 2018 |    bolu |   kars |   ordu | kars_ordu |        0.2829 | 0.2649 |
-  |-----------------------------------------------------------------------|
-  |   mig_out_fratio    |   mig_out    |   mig_in_fratio    |   mig_in    |
-  |           0.2348    |    0.1148    |          0.1676    |   0.1478    |
-  +-----------------------------------------------------------------------+
+  +-----------------------------------------------------------+
+  | year | feature | source | target | bplace_fratio | bplace |
+  | 2018 |     p01 |    p01 |    p07 |        0.5188 | 0.0040 |
+  |-----------------------------------------------------------|
+  |         mig_out_fratio         |         mig_out          |
+  |                 0.5188         |          0.0122          |
+  +-----------------------------------------------------------+
 
-  +-----------------------------------------------------------------------+
-  | year | feature | source | target |   edge_id | bplace_fratio | bplace |
-  | 2018 |    bolu |   kars |   rize | kars_rize |        0.2829 | 0.1685 |
-  |-----------------------------------------------------------------------|
-  |   mig_out_fratio    |   mig_out    |   mig_in_fratio    |   mig_in    |
-  |           0.2348    |    0.2776    |          0.0827    |   0.5186    |
-  +-----------------------------------------------------------------------+
+  +-----------------------------------------------------------+
+  | year | feature | source | target | bplace_fratio | bplace |
+  | 2018 |     p01 |    p01 |    p08 |        0.5188 | 0.0004 |
+  |-----------------------------------------------------------|
+  |         mig_out_fratio         |         mig_out          |
+  |                 0.5188         |          0.0215          |
+  +-----------------------------------------------------------+
 
-  +-----------------------------------------------------------------------+
-  | year | feature | source | target |   edge_id | bplace_fratio | bplace |
-  | 2018 |    bolu |   kars |    van |  kars_van |        0.2829 | 0.2777 |
-  |-----------------------------------------------------------------------|
-  |   mig_out_fratio    |   mig_out    |   mig_in_fratio    |   mig_in    |
-  |           0.2348    |    0.3393    |          0.2692    |   0.2290    |
-  +-----------------------------------------------------------------------+
+  +-----------------------------------------------------------+
+  | year | feature | source | target | bplace_fratio | bplace |
+  | 2018 |     p01 |    p01 |    p09 |        0.5188 | 0.0032 |
+  |-----------------------------------------------------------|
+  |         mig_out_fratio         |         mig_out          |
+  |                 0.5188         |          0.0036          |
+  +-----------------------------------------------------------+
 
-  +-----------------------------------------------------------------------+
-  | year | feature | source | target |   edge_id | bplace_fratio | bplace |
-  | 2018 |    bolu |   ordu |   bolu | ordu_bolu |        0.2323 | 0.2732 |
-  |-----------------------------------------------------------------------|
-  |   mig_out_fratio    |   mig_out    |   mig_in_fratio    |   mig_in    |
-  |           0.1676    |    0.2324    |          0.1499    |   0.5333    |
-  +-----------------------------------------------------------------------+
+  +-----------------------------------------------------------+
+  | year | feature | source | target | bplace_fratio | bplace |
+  | 2018 |     p01 |    p01 |    p10 |        0.5188 | 0.0006 |
+  |-----------------------------------------------------------|
+  |         mig_out_fratio         |         mig_out          |
+  |                 0.5188         |          0.0184          |
+  +-----------------------------------------------------------+
 
 . 
-. * a subnet is a network of its own, so its weights add up to one
+. * a subnet is a network of its own, so its weights add up to one,
+. * or to zero where it sends nothing: the first five subnets of p01
+. * in 2018, and all 39,366 subnet node-years
 . preserve
 
-.     split edge_id, parse("_") gen(node)
-variables created as string: 
-node1  node2
-
-.     collapse (sum) mig_out, by(year feature node1)
+.     collapse (sum) mig_out, by(year feature source)
 
 .     format mig_out %8.4f
 
-.     list if year == 2018 & node1 == "van", noobs abbreviate(16)
+.     list if year == 2018 & source == "p01" & feature <= "p05", ///
+>         noobs abbreviate(16)
 
-  +----------------------------------+
-  | year   feature   node1   mig_out |
-  |----------------------------------|
-  | 2018      bolu     van    1.0000 |
-  | 2018      kars     van    1.0000 |
-  | 2018      ordu     van    1.0000 |
-  | 2018      rize     van    1.0000 |
-  | 2018       van     van    1.0000 |
-  +----------------------------------+
+  +-----------------------------------+
+  | year   feature   source   mig_out |
+  |-----------------------------------|
+  | 2018       p01      p01    1.0000 |
+  | 2018       p02      p01    1.0000 |
+  | 2018       p03      p01    0.0000 |
+  | 2018       p04      p01    1.0000 |
+  | 2018       p05      p01    1.0000 |
+  +-----------------------------------+
+
+.     summarize mig_out
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     mig_out |     39,366    .9812529    .1356324          0          1
 
 . restore
 
@@ -500,51 +540,251 @@ node1  node2
 . * and the ratios those subnets hold at the node add up to one
 . preserve
 
-.     split edge_id, parse("_") gen(node)
-variables created as string: 
-node1  node2
+.     bysort year feature source: keep if _n == 1
+(3,109,914 observations deleted)
 
-.     bysort year feature node1: keep if _n == 1
-(225 observations deleted)
+.     collapse (sum) mig_out_fratio, by(year source)
 
-.     collapse (sum) mig_out_fratio, by(year node1)
+.     summarize mig_out_fratio
 
-.     format mig_out_fratio %8.4f
-
-.     list, noobs abbreviate(16)
-
-  +-------------------------------+
-  | year   node1   mig_out_fratio |
-  |-------------------------------|
-  | 2018    bolu           1.0000 |
-  | 2018    kars           1.0000 |
-  | 2018    ordu           1.0000 |
-  | 2018    rize           1.0000 |
-  | 2018     van           1.0000 |
-  |-------------------------------|
-  | 2019    bolu           1.0000 |
-  | 2019    kars           1.0000 |
-  | 2019    ordu           1.0000 |
-  | 2019    rize           1.0000 |
-  | 2019     van           1.0000 |
-  |-------------------------------|
-  | 2020    bolu           1.0000 |
-  | 2020    kars           1.0000 |
-  | 2020    ordu           1.0000 |
-  | 2020    rize           1.0000 |
-  | 2020     van           1.0000 |
-  +-------------------------------+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+mig_out_fr~o |        486           1    2.15e-16          1          1
 
 . restore
+
+. 
+. *--------------------------------------------------------------
+. * An estimation on the panel
+. *
+. * The outcome comes from a file of its own, on the same key as the
+. * panel. It was generated as 2 times the single-subnet copy of the
+. * flow network, mig_out, plus 0.5 times the schooling log-ratio, sch,
+. * plus an effect of the ordered pair, an effect of the period, and a
+. * disturbance with a part common to the edges leaving a node in a
+. * period and a part common to the edges entering one. The ordered
+. * pair and the period are absorbed: source-period and target-period
+. * effects together would absorb sch entirely, since a log-ratio is
+. * the difference of a target-period and a source-period term.
+. *
+. * The same coefficients are reported with three standard errors.
+. * Heteroskedasticity-robust errors treat the edges as independent,
+. * which edges sharing a node are not. Two-way clustering on source
+. * and target allows the dependence among the edges that share either
+. * node. The node jackknife leaves one node out at a time, every edge
+. * it touches with it, and combines the 81 sets of coefficients with
+. * the multiplier of Cameron and Miller (2014, eq. 2.17).
+. *
+. * The ordered pairs are numbered for the edge effects. The nodes are
+. * numbered with one value label, so that a node has the same number
+. * as source and as target.
+. *--------------------------------------------------------------
+. 
+. frame create outcome
+
+. frame outcome: import delimited test_outcome.csv, clear varnames(1)
+(4 vars, 38,880 obs)
+
+. frame change networks_single
+
+. frlink 1:1 year source target, frame(outcome)
+  (all observations in frame networks_single matched)
+
+. frget y, from(outcome)
+  (1 variable copied from linked frame)
+
+. egen pair = group(source target)
+
+. encode source, generate(src) label(node)
+
+. encode target, generate(tgt) label(node)
+
+. 
+. reghdfe y mig_out sch, absorb(pair year) vce(robust)
+(MWFE estimator converged in 2 iterations)
+
+HDFE Linear regression                            Number of obs   =     38,880
+Absorbing 2 HDFE groups                           F(   2,  32393) =   31628.44
+                                                  Prob > F        =     0.0000
+                                                  R-squared       =     0.9456
+                                                  Adj R-squared   =     0.9347
+                                                  Within R-sq.    =     0.6716
+                                                  Root MSE        =     0.0870
+
+------------------------------------------------------------------------------
+             |               Robust
+           y | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     mig_out |   1.996889   .0961341    20.77   0.000     1.808462    2.185315
+         sch |   .4988044   .0019884   250.85   0.000      .494907    .5027019
+       _cons |   .9657881   .0012788   755.23   0.000     .9632816    .9682946
+------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+        pair |      6480           0        6480     |
+        year |         6           1           5     |
+-----------------------------------------------------+
+
+. matrix b = e(b)
+
+. local n_obs = e(N)
+
+. local r2 = e(r2)
+
+. local se_r_mig = _se[mig_out]
+
+. local se_r_sch = _se[sch]
+
+. 
+. reghdfe y mig_out sch, absorb(pair year) vce(cluster src tgt)
+(MWFE estimator converged in 2 iterations)
+
+HDFE Linear regression                            Number of obs   =     38,880
+Absorbing 2 HDFE groups                           F(   2,     80) =    1470.42
+Statistics robust to heteroskedasticity           Prob > F        =     0.0000
+                                                  R-squared       =     0.9456
+                                                  Adj R-squared   =     0.9347
+Number of clusters (src)     =         81         Within R-sq.    =     0.6716
+Number of clusters (tgt)     =         81         Root MSE        =     0.0870
+
+                               (Std. err. adjusted for 81 clusters in src tgt)
+------------------------------------------------------------------------------
+             |               Robust
+           y | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     mig_out |   1.996889   .0823752    24.24   0.000     1.832957    2.160821
+         sch |   .4988044   .0101775    49.01   0.000     .4785507    .5190582
+       _cons |   .9657881   .0010294   938.25   0.000     .9637396    .9678366
+------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+        pair |      6480        6480           0    *|
+        year |         6           1           5     |
+-----------------------------------------------------+
+* = FE nested within cluster; treated as redundant for DoF computation
+
+. local se_c_mig = _se[mig_out]
+
+. local se_c_sch = _se[sch]
+
+. 
+. * the node jackknife: the coefficients without each node in turn,
+. * combined as in Cameron and Miller (2014, eq. 2.17), whose multiplier
+. * of the sum of squared deviations is (G - 2) / (2 G) for G nodes;
+. * r(Var) is that sum divided by G - 1
+. frame create jack int node double(b_mig b_sch)
+
+. forvalues k = 1/81 {
+  2.     quietly reghdfe y mig_out sch if src != `k' & tgt != `k', ///
+>         absorb(pair year)
+  3.     frame post jack (`k') (_b[mig_out]) (_b[sch])
+  4. }
+
+. frame jack {
+.     quietly summarize b_mig
+.     local se_j_mig = sqrt((r(N) - 2) / (2 * r(N)) * (r(N) - 1) * r(Var))
+.     quietly summarize b_sch
+.     local se_j_sch = sqrt((r(N) - 2) / (2 * r(N)) * (r(N) - 1) * r(Var))
+. }
+
+. 
+. * the coefficients and the three standard errors side by side
+. frame create estimates str16 term double(estimate se_robust ///
+>     se_twoway se_jackknife)
+
+. frame post estimates ("mig_out") (b[1, 1]) (`se_r_mig') ///
+>     (`se_c_mig') (`se_j_mig')
+
+. frame post estimates ("sch") (b[1, 2]) (`se_r_sch') ///
+>     (`se_c_sch') (`se_j_sch')
+
+. frame post estimates ("N") (`n_obs') (.) (.) (.)
+
+. frame post estimates ("r2") (`r2') (.) (.) (.)
+
+. frame estimates {
+.     format estimate se_robust se_twoway se_jackknife %9.4f
+.     list if inlist(term, "mig_out", "sch"), noobs abbreviate(16)
+
+  +-----------------------------------------------------------+
+  |    term   estimate   se_robust   se_twoway   se_jackknife |
+  |-----------------------------------------------------------|
+  | mig_out     1.9969      0.0961      0.0824         0.0922 |
+  |     sch     0.4988      0.0020      0.0102         0.0069 |
+  +-----------------------------------------------------------+
+.     export delimited using example_estimates.csv, replace
+file example_estimates.csv saved
+. }
+
+. display as text "N = " as result `n_obs' as text ///
+>     ", R-squared = " as result %6.4f `r2'
+N = 38880, R-squared = 0.9456
+
+. 
+. *--------------------------------------------------------------
+. * What one call replaces: the interaction network bplace built
+. * with built-in commands, each taking a total over its own group
+. *--------------------------------------------------------------
+. 
+. frame create byhand
+
+. frame byhand {
+.     import delimited test_interaction_multi.csv, clear varnames(1)
+(8 vars, 3,149,280 obs)
+.     * the subnet at the target over the subnet at every node but the
+.     * source: on the mesh, the rows of a source are its alternatives
+.     bysort year feature source: egen double outside = total(target_value)
+.     generate double omega = cond(outside == 0, 0, target_value / outside)
+.     * the ratio of the subnet at the source, its size read once
+.     bysort year source feature: generate byte first = _n == 1
+.     bysort year source: egen double node = total(source_size * first)
+.     generate double p = source_size / node
+.     * the subnets put back together
+.     generate double part = p * omega
+.     collapse (sum) bplace_hand = part, by(year source target)
+. }
+
+. frlink 1:1 year source target, frame(byhand)
+  (all observations in frame networks_single matched)
+
+. frget bplace_hand, from(byhand)
+  (1 variable copied from linked frame)
+
+. assert reldif(bplace, bplace_hand) < 1e-12
+
+. drop byhand bplace_hand
 
 . 
 . frame change default
 
 . 
+. *--------------------------------------------------------------
+. * What this run wrote
+. *--------------------------------------------------------------
+. 
+. confirm file example_estimates.csv
+
+. display as text _n "Files written to `c(pwd)':"
+
+Files written to C:\Users\ntnta\gm\StataJournal\networks-ado-project\examples:
+
+. display as text "  example_session.log"
+  example_session.log
+
+. display as text "  example_estimates.csv"
+  example_estimates.csv
+
+. 
 . log close
       name:  <unnamed>
-       log:  C:\Users\ntnta\gm\networks-ado-project\examples\example_session.lo
-> g
+       log:  C:\Users\ntnta\gm\StataJournal\networks-ado-project\examples\examp
+> le_session.log
   log type:  text
- closed on:  23 Sep 2026, 05:07:50
+ closed on:  11 Nov 2026, 19:18:41
 -------------------------------------------------------------------------------

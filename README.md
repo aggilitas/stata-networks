@@ -1,11 +1,15 @@
 # Stata Networks Package
 
-A Stata package for calculating network edge weights from a panel of ordered node pairs. Supports multiple network types (interaction, flow, attribute) and outputs panel-ready datasets for econometric analysis.
+A Stata package for calculating network edge values from a panel of ordered node pairs. Supports multiple network types (interaction, flow, attribute) and outputs panel-ready datasets for econometric analysis.
+
+Version 2.2.0. The package is called `netcalc`, its one command is
+`network_calc`, and `stata-networks` is the name of the repository in which
+it is developed.
 
 ## Features
 
 - **Three Network Types**: Interaction, Flow, and Attribute networks
-- **Multi-subnet Support**: Feature-based and aggregate calculations
+- **Multi-subnet Support**: Feature-based calculations for all three types; the single-subnet network is aggregated for interaction and flow and built from the node levels for attribute
 - **Bidirectional Networks**: Outflow and inflow direction options
 - **Automatic Frame Management**: Seamless data organization
 - **Ready for Regression**: Compatible with ivreghdfe, reghdfe, and other panel estimators
@@ -20,13 +24,14 @@ A Stata package for calculating network edge weights from a panel of ordered nod
 ### 2. Flow Network (Single or Multi-subnet)
 - **Formula**: w_ij = v_ij / Σ_{k≠i} v_ik, taken inside each subnet under `subnet(multi)`; the single-subnet copy scales each subnet by the ratio it holds at the node before adding them up
 - **Use Case**: Migration flows, trade flows, capital flows
-- **Direction**: outflow, or inflow, which exchanges the two indices: the weight written on edge i,j is the one the same formula gives edge j,i
+- **Values**: `source_value` is the quantity of the edge i,j as recorded at i, and `target_value` the quantity of the same edge as recorded at j, as with exports declared by the exporter and imports declared by the importer; where a single record exists, the same figure goes into both columns
+- **Direction**: outflow, or inflow, which anchors the weight at the target: the weight of edge i,j is the value j records for it over the values j records for every edge entering it, w_ij = u_ij / Σ_{k≠j} u_kj with u read from `target_value`, the weight of i in what arrives at j
 
-### 3. Attribute Network (Single or Multi-subnet)
+### 3. Attribute Network (Single- or multi-subnet)
 - **Formula**: w_ij = ln(A_j / A_i) for outflow
 - **Use Case**: Economic disparities (GDP, unemployment, education)
 - **Direction**: outflow (target/source) or inflow (source/target)
-- **Subnets**: an attribute network with subnets stays in `networks_multi`; it is not reduced to a single subnet, since the ratios that would weigh the subnets differ at the two ends of an edge and the copy would lose its antisymmetry
+- **Subnets**: with `subnet(multi)`, `value` holds the level of each subnet at its node and `size` what the subnet weighs there. Inside a subnet X the value is ln(A_jX / A_iX), zero where one of the two nodes does not hold the subnet. The single-subnet network is built from the node levels, A_i = Σ_X S_iX A_iX / Σ_X S_iX, as ln(A_j / A_i)
 
 ## Installation
 
@@ -47,8 +52,9 @@ that the link printed in the article stays valid.
 
 **If you installed a version before 2.0.0**, it was distributed under the
 package name `stata-networks`. Remove it first, or both will sit in your
-ado directory and shadow each other. `ado uninstall` takes the number
-`ado dir` prints in brackets beside the package, not its name:
+ado directory and shadow each other. `ado dir` prints a number in
+brackets beside each installed package, and `ado uninstall` takes that
+number:
 
 ```stata
 ado dir
@@ -104,11 +110,33 @@ year  feature  source  target  source_size  source_value
 
 `size` is what the subnet weighs at that node (people born in a province
 who live there, passengers carried by a mode), read as a ratio of the
-subnet to the node; `value` is the quantity the network is about.
+subnet to the node; `value` is the quantity the network is about. Data
+that carry these variables under other names are read through the
+options `period()`, `source()`, `target()`, `value()` and `size()`; the
+output frames carry the names above whatever the data called them. Nodes
+may be named by strings or by numbers.
 
-The examples read the data files in `examples/` and run from that
-directory. In the files split into subnets, `feature` holds the province
-people were born in.
+The data must be the complete panel of their rows: every period, every
+ordered pair of distinct nodes and, with a feature, every level of the
+feature, with one value for each node and a zero, which the data supply,
+for a flow or an interaction that did not happen. The command fills in no
+row and no value: data with a row missing are refused, and the missing
+rows are listed. It also refuses a missing value, a self-loop, an edge
+that appears twice in a period, a figure that describes a node and
+differs between the rows that repeat it (under `interaction` the size and
+the value of a subnet at its node, under `attribute` the level of the
+node or, with subnets, the size and the level of each subnet at its
+node), and a source and target of different kinds, one a string and the
+other numeric. A total of zero is not refused: the weights read over it
+are written as zero, and the command says how many totals came to zero
+and returns the count in `r(n_zero_totals)`.
+
+The examples read the data files that `examples/generate_test_data.do`
+builds in that directory, 81 nodes over six years with the people of each
+node grouped by the node they were born in, and run from it. The files
+are not distributed: the two multi-subnet files hold 3,149,280 rows
+each. In the files split into subnets, `feature` holds the node people
+were born in.
 
 ### Example 1: Interaction Network
 
@@ -135,22 +163,35 @@ network_calc, type(attribute) subnet(single) name(sch)
 
 ### Example 4: Regression Analysis
 
-```stata
-* Single-subnet regression
-frame change networks_single
-ivreghdfe y mig_out mig_in bplace sch, absorb(edge_id)
+The estimation lies outside `network_calc`, and so does the outcome: it
+comes from a file of its own and is linked to the panel on its key.
 
-* Multi-subnet regression: bplace_fratio is the ratio the subnet holds
-* within the feature at its node, which a multi-subnet call writes
-* beside the weights
-frame change networks_multi
-ivreghdfe y bplace bplace_fratio, absorb(edge_id feature)
+```stata
+frame create outcome
+frame outcome: import delimited test_outcome.csv, clear varnames(1)
+frame change networks_single
+frlink 1:1 year source target, frame(outcome)
+frget y, from(outcome)
+egen pair = group(source target)
+encode source, generate(src) label(node)
+encode target, generate(tgt) label(node)
+reghdfe y mig_out sch, absorb(pair year) vce(cluster src tgt)
 ```
+
+An attribute value is the difference of a target-period and a
+source-period term, so source-period and target-period fixed effects
+together would absorb `sch` entirely; the example absorbs the ordered pair
+and the period instead. Edges that share a node are not independent, so
+the standard errors are clustered on the source and on the target.
+
+The whole example, from the data to the estimation with three standard
+errors, is `examples/example_session.do`; `examples/generate_test_data.do`
+builds its data.
 
 ## Command Syntax
 
 ```stata
-network_calc, type(interaction|flow|attribute) subnet(single|multi) name(network_name) [feature(varname)] [direction(outflow|inflow)] [debug]
+network_calc, type(interaction|flow|attribute) subnet(single|multi) name(network_name) [feature(varname)] [direction(outflow|inflow)] [period(varname) source(varname) target(varname) value(varlist) size(varlist)] [replace] [debug]
 ```
 
 **Parameters:**
@@ -159,7 +200,13 @@ network_calc, type(interaction|flow|attribute) subnet(single|multi) name(network
 - `name()`: Network name (required, valid Stata variable name; at most 25 characters with `subnet(multi)`, which adds `_fratio` to it for a second column)
 - `feature()`: Feature variable (required for multi-subnet)
 - `direction()`: Outflow or inflow (default: outflow)
+- `period()`, `source()`, `target()`, `value()`, `size()`: the variables to read, where the data do not carry them under the default names; `value()` and `size()` take two variables each, the source one first; the variable in `feature()` cannot fill one of these roles, nor bear one of the default names, `edge_id`, `edge_value` or `netcalc_fratio`, or a name the command works under: `lo`, `hi`, `as_source`, `as_target`, `node` or `_netcalc_link`
+- `replace`: write over a network of the same name, in both frames, once every check of the call has passed
 - `debug`: Display detailed output
+
+The values of `type()`, `subnet()` and `direction()` may be typed in any
+case and shortened to an unambiguous leading part, as in `type(Flow)`,
+`type(f)` or `direction(IN)`.
 
 ## Output Frames
 
@@ -177,6 +224,18 @@ year  feature  source  target  edge_id  network1_fratio  network1  ...
 
 A multi-subnet call writes two columns into `networks_multi`: the network
 and, beside it, the ratio of each subnet within the feature at its node.
+The frames are keyed on `year`, `source` and `target`, and on `year`,
+`feature`, `source` and `target`; `edge_id`, the two node names joined by
+an underscore, is a label of the pair carried beside them.
+
+Every network of a frame has the rows of the frame: the same periods and
+edges and, in `networks_multi`, the same subnets. A call whose rows differ
+from those of the frame is refused before anything is written, and the rows
+on either side are listed; nothing is filled in. Every join is checked
+against both frames before either is written, so a call writes both frames
+or neither. A name a frame already holds is refused unless `replace` is
+specified. Each call returns in `r()` the rows and edges it computed, the
+mean of the variable, and the number of totals that came to zero.
 
 ## Project Structure
 
@@ -190,9 +249,15 @@ stata-networks/
 │   ├── _netcalc_attribute.ado    # attribute template
 │   ├── _netcalc_join.ado         # creates a frame or joins to it
 │   └── _netcalc_aggregate.ado    # sums subnet weights (interaction, flow)
-├── examples/                      # example session, its log and data
+├── examples/
+│   ├── example_session.do        # the session of the article, ending in an estimation
+│   ├── example_session.log       # its log
+│   ├── example_estimates.csv     # the estimates the session writes
+│   ├── generate_test_data.do     # builds the input files and the outcome where it runs, with its log
+│   └── article_table2.csv        # the first row of each input file
 ├── tests/
-│   └── network_calc_cert.do      # certification script
+│   ├── network_calc_cert.do      # certification script
+│   └── network_calc_cert.log     # its log, run on Stata 17
 ├── netcalc.pkg                    # package descriptor
 ├── stata.toc                      # net install index
 ├── LICENSE                        # Academic and Research Use License
